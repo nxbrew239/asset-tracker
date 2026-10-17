@@ -1,885 +1,561 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>일자별 자산 및 수익률 기록기</title>
-  <style>
-    :root {
-      --bg-color: #f8f9fa;
-      --card-bg: #ffffff;
-      --primary: #5f6368;
-      --primary-hover: #3c4043;
-      --text-main: #202124;
-      --text-sub: #5f6368;
-      --border: #dadce0;
-      --buy-color: #d93025;
-      --eval-color: #000000;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      margin: 0;
-      padding: 20px;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    .filter-container {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 15px;
-    }
-
-    .filter-btn {
-      padding: 8px 16px;
-      background-color: #e8eaed;
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      width: auto;
-      margin-top: 0;
-      transition: all 0.2s;
-    }
-
-    .filter-btn.active {
-      background-color: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-
-    .summary-card {
-      background: #f1f3f4;
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      text-align: center;
-    }
-
-    .summary-item span {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--text-sub);
-    }
-
-    .summary-item strong {
-      font-size: 1.2rem;
-      color: #000000;
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .chart-legend {
-      font-size: 0.75rem;
-      display: flex;
-      gap: 12px;
-      color: var(--text-sub);
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .legend-line {
-      width: 12px;
-      height: 2px;
-      background: var(--eval-color);
-      display: inline-block;
-    }
-
-    .legend-dashed {
-      border-top: 2px dashed var(--buy-color);
-      background: none !important;
-    }
-
-    .chart-container {
-      position: relative;
-      text-align: center;
-    }
-
-    canvas {
-      width: 100%;
-      height: 150px;
-      cursor: crosshair;
-    }
-
-    .form-group {
-      margin-bottom: 15px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--text-sub);
-      margin-bottom: 6px;
-    }
-
-    input[type="date"],
-    input[type="number"],
-    select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 1rem;
-      box-sizing: border-box;
-      background-color: #ffffff;
-    }
-
-    .calc-preview {
-      background: #f1f3f4;
-      padding: 12px 15px;
-      border-radius: 6px;
-      margin-top: 15px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .calc-item {
-      text-align: center;
-    }
-
-    .calc-item span {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--text-sub);
-    }
-
-    .calc-item strong {
-      font-size: 1.1rem;
-    }
-
-    button {
-      width: 100%;
-      padding: 12px;
-      background-color: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: background-color 0.2s;
-    }
-
-    button:hover {
-      background-color: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background-color: #80868b;
-      font-size: 0.85rem;
-      padding: 6px 10px;
-      width: auto;
-      margin-top: 0;
-    }
-
-    .btn-secondary:hover {
-      background-color: #5f6368;
-    }
-
-    .backup-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-    }
-
-    th, td {
-      padding: 10px 4px;
-      text-align: right;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.85rem;
-    }
-
-    th {
-      background-color: #f1f3f4;
-      color: var(--text-sub);
-      font-weight: 600;
-    }
-
-    th:first-child, td:first-child {
-      text-align: left;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.7rem;
-      padding: 2px 5px;
-      border-radius: 4px;
-      background: #e8eaed;
-      color: var(--text-sub);
-      margin-top: 2px;
-    }
-
-    .btn-action {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 0.85rem;
-      padding: 2px 4px;
-    }
-
-    .btn-edit { color: #5f6368; }
-    .btn-edit:hover { color: #202124; }
-    .btn-delete { color: #9aa0a6; }
-    .btn-delete:hover { color: #d93025; }
-
-    .loading-status {
-      font-size: 0.8rem;
-      color: var(--primary);
-      text-align: center;
-      margin-bottom: 8px;
-    }
-  </style>
-</head>
-<body>
-
-<div class="container">
-  <h1>📈 일자별 자산 기록기 ($)</h1>
-
-  <!-- 명의 필터 (기본: 전체 보기) -->
-  <div class="filter-container">
-    <button class="filter-btn active" id="filter-all" onclick="setFilter('ALL')">전체 보기</button>
-    <button class="filter-btn" id="filter-my" onclick="setFilter('내 명의')">내 명의</button>
-    <button class="filter-btn" id="filter-gift" onclick="setFilter('증여 자산')">증여 자산</button>
-  </div>
-
-  <!-- 상단 자산 요약 카드 -->
-  <div class="card summary-card">
-    <div class="summary-item">
-      <span>최신 총 평가액</span>
-      <strong id="summary-eval">$0.00</strong>
-    </div>
-    <div class="summary-item">
-      <span>최신 누적 수익률</span>
-      <strong id="summary-rate">0.00%</strong>
-    </div>
-  </div>
-
-  <!-- 누적 자산 꺾은선 차트 -->
-  <div class="card" id="chart-card">
-    <div class="chart-header">
-      <h2 style="font-size: 0.95rem; margin: 0; color: var(--text-sub);" id="chart-title">📊 전체 자산 성장 추이</h2>
-      <div class="chart-legend">
-        <div class="legend-item"><span class="legend-line legend-dashed"></span>매입가</div>
-        <div class="legend-item"><span class="legend-line"></span>평가액</div>
-      </div>
-    </div>
-    <div class="chart-container">
-      <canvas id="assetChart"></canvas>
-    </div>
-  </div>
-
-  <!-- 입력 폼 -->
-  <div class="card">
-    <input type="hidden" id="edit-id" value="">
-    <div class="form-group">
-      <label for="record-date">기준 일자</label>
-      <input type="date" id="record-date">
-    </div>
-
-    <div class="form-group">
-      <label for="asset-memo">자산 구분 (명의)</label>
-      <select id="asset-memo">
-        <option value="내 명의">내 명의</option>
-        <option value="증여 자산">증여 자산</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="total-buy">총매입가격 ($)</label>
-      <input type="number" id="total-buy" step="0.01" placeholder="예: 10000" oninput="calculate()">
-    </div>
-
-    <div class="form-group">
-      <label for="total-eval">총평가금액 ($)</label>
-      <input type="number" id="total-eval" step="0.01" placeholder="예: 11500" oninput="calculate()">
-    </div>
-
-    <div class="calc-preview">
-      <div class="calc-item">
-        <span>자동 계산 수익금</span>
-        <strong id="preview-profit">-</strong>
-      </div>
-      <div class="calc-item">
-        <span>자동 계산 수익률</span>
-        <strong id="preview-rate">-</strong>
-      </div>
-    </div>
-
-    <button id="submit-btn" onclick="saveRecord()">기록 저장하기</button>
-  </div>
-
-  <!-- 기록 목록 -->
-  <div class="card">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-      <h2 style="font-size: 1.05rem; margin: 0;">📋 저장된 기록</h2>
-      <div class="backup-actions">
-        <button class="btn-secondary" onclick="exportData()">백업</button>
-        <button class="btn-secondary" onclick="document.getElementById('import-file').click()">복구</button>
-        <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importData(event)">
-      </div>
-    </div>
-    <div id="status-msg" class="loading-status">구글 시트에서 데이터를 불러오는 중...</div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>일자/구분</th>
-          <th>매입가</th>
-          <th>평가액</th>
-          <th>수익금(률)</th>
-          <th style="text-align: center;">관리</th>
-        </tr>
-      </thead>
-      <tbody id="record-list"></tbody>
-    </table>
-  </div>
-</div>
-
-<script>
-  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5LgqKAvr3_JCAvlDVGVqVBSqD3dC1oR2dFaJ1gGsIkF9ifhlrAQ4UDDNOUr25sB9M/exec";
-
-  let cachedPoints = [];
-  let activeHoverIndex = null;
-  let localRecords = [];
-  let currentFilter = 'ALL';
-
-  document.getElementById('record-date').valueAsDate = new Date();
-
-  function formatUSD(amount) {
-    const sign = amount > 0 ? '+' : '';
-    return `${sign}$${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  }
-
-  function setFilter(filterType) {
-    currentFilter = filterType;
-    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-
-    if (filterType === 'ALL') {
-      document.getElementById('filter-all').classList.add('active');
-      document.getElementById('chart-title').innerText = '📊 전체 자산 성장 추이';
-    } else if (filterType === '내 명의') {
-      document.getElementById('filter-my').classList.add('active');
-      document.getElementById('chart-title').innerText = '📊 내 명의 자산 추이';
-    } else if (filterType === '증여 자산') {
-      document.getElementById('filter-gift').classList.add('active');
-      document.getElementById('chart-title').innerText = '📊 증여 자산 추이';
-    }
-
-    renderRecords();
-  }
-
-  // 필터링 및 누적 합산 스냅샷 로직
-  function getFilteredRecords() {
-    if (currentFilter !== 'ALL') {
-      const filtered = localRecords.filter(r => (r.memo || '내 명의') === currentFilter);
-      filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
-      return filtered;
-    }
-
-    if (localRecords.length === 0) return [];
-
-    // 1. 존재하는 모든 일자 추출 (오름차순 정렬)
-    const allDates = Array.from(new Set(localRecords.map(r => r.date))).sort((a, b) => new Date(a) - new Date(b));
-
-    // 2. 각 일자별 시점에서의 각 명의별 최신 가치를 상태 유지하며 누적 합산
-    let latestValues = {};
-    const aggregated = [];
-
-    allDates.forEach(dateKey => {
-      const dayRecords = localRecords.filter(r => r.date === dateKey);
-      dayRecords.forEach(r => {
-        const cat = r.memo || '내 명의';
-        latestValues[cat] = {
-          buy: Number(r.buy) || 0,
-          evalVal: Number(r.evalVal) || 0
-        };
-      });
-
-      let totalBuy = 0;
-      let totalEval = 0;
-      Object.values(latestValues).forEach(val => {
-        totalBuy += val.buy;
-        totalEval += val.evalVal;
-      });
-
-      const profit = totalEval - totalBuy;
-      const rate = totalBuy > 0 ? (profit / totalBuy) * 100 : 0;
-
-      aggregated.push({
-        id: dateKey,
-        date: dateKey,
-        buy: totalBuy,
-        evalVal: totalEval,
-        profit: profit,
-        rate: rate,
-        memo: '전체 통합'
-      });
-    });
-
-    // 최신 날짜순 정렬 (내림차순)
-    aggregated.sort((a, b) => new Date(b.date) - new Date(a.date));
-    return aggregated;
-  }
-
-  function updateSummaryCard() {
-    const displayRecords = getFilteredRecords();
-
-    if (displayRecords.length === 0) {
-      document.getElementById('summary-eval').innerText = '$0.00';
-      document.getElementById('summary-rate').innerText = '0.00%';
-      return;
-    }
-
-    const latest = displayRecords[0];
-    const latestEval = latest.evalVal;
-    const latestRate = latest.rate;
-    const rateSign = latestRate > 0 ? '+' : '';
-
-    document.getElementById('summary-eval').innerText = `$${latestEval.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    document.getElementById('summary-rate').innerText = `${rateSign}${latestRate.toFixed(2)}%`;
-  }
-
-  function calculate() {
-    const buy = parseFloat(document.getElementById('total-buy').value) || 0;
-    const evalVal = parseFloat(document.getElementById('total-eval').value) || 0;
-
-    const profitEl = document.getElementById('preview-profit');
-    const rateEl = document.getElementById('preview-rate');
-
-    if (buy <= 0 && evalVal <= 0) {
-      profitEl.innerText = '-';
-      rateEl.innerText = '-';
-      return { profit: 0, rate: 0 };
-    }
-
-    const profit = evalVal - buy;
-    const rate = buy > 0 ? (profit / buy) * 100 : 0;
-
-    profitEl.innerText = formatUSD(profit);
-    rateEl.innerText = `${profit > 0 ? '+' : ''}${rate.toFixed(2)}%`;
-
-    return { profit, rate };
-  }
-
-  async function fetchFromGoogleSheet() {
-    const statusEl = document.getElementById('status-msg');
-    try {
-      statusEl.innerText = "구글 시트 동기화 중...";
-      const res = await fetch(GOOGLE_SCRIPT_URL);
-      const data = await res.json();
-      
-      localRecords = data.map(r => ({
-        id: Number(r.id),
-        date: String(r.date).slice(0, 10),
-        buy: Number(r.buy),
-        evalVal: Number(r.evalVal),
-        profit: Number(r.profit),
-        rate: Number(r.rate),
-        memo: r.memo || "내 명의"
-      }));
-
-      localRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
-      localStorage.setItem('asset_records', JSON.stringify(localRecords));
-      statusEl.innerText = "✅ 구글 시트 동기화 완료";
-      setTimeout(() => statusEl.innerText = "", 2000);
-    } catch (e) {
-      statusEl.innerText = "⚠️ 로컬 데이터 사용 중";
-      localRecords = JSON.parse(localStorage.getItem('asset_records') || '[]');
-    }
-    renderRecords();
-  }
-
-  async function syncToGoogleSheet() {
-    const statusEl = document.getElementById('status-msg');
-    statusEl.innerText = "구글 시트에 저장 중...";
-    try {
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(localRecords)
-      });
-      statusEl.innerText = "✅ 구글 시트 저장 완료";
-      setTimeout(() => statusEl.innerText = "", 2000);
-    } catch (e) {
-      statusEl.innerText = "⚠️ 시트 저장 실패 (로컬엔 보관됨)";
-    }
-  }
-
-  function saveRecord() {
-    const editId = document.getElementById('edit-id').value;
-    const date = document.getElementById('record-date').value;
-    const memo = document.getElementById('asset-memo').value;
-    const buy = parseFloat(document.getElementById('total-buy').value);
-    const evalVal = parseFloat(document.getElementById('total-eval').value);
-
-    if (!date || isNaN(buy) || isNaN(evalVal)) {
-      alert('일자, 총매입가, 총평가액을 정확히 입력해주세요.');
-      return;
-    }
-
-    const { profit, rate } = calculate();
-
-    if (editId) {
-      localRecords = localRecords.map(r => r.id === parseInt(editId) ? { id: parseInt(editId), date, buy, evalVal, profit, rate, memo } : r);
-      document.getElementById('edit-id').value = '';
-      document.getElementById('submit-btn').innerText = '기록 저장하기';
-    } else {
-      localRecords.push({ id: Date.now(), date, buy, evalVal, profit, rate, memo });
-    }
-
-    localRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
-    localStorage.setItem('asset_records', JSON.stringify(localRecords));
-
-    resetForm();
-    renderRecords();
-    syncToGoogleSheet();
-  }
-
-  function resetForm() {
-    document.getElementById('total-buy').value = '';
-    document.getElementById('total-eval').value = '';
-    document.getElementById('asset-memo').value = '내 명의';
-    document.getElementById('record-date').valueAsDate = new Date();
-    document.getElementById('edit-id').value = '';
-    document.getElementById('submit-btn').innerText = '기록 저장하기';
-    calculate();
-  }
-
-  function editRecord(id) {
-    const target = localRecords.find(r => r.id === id);
-    if (!target) return;
-
-    document.getElementById('edit-id').value = target.id;
-    document.getElementById('record-date').value = target.date;
-    document.getElementById('asset-memo').value = target.memo || '내 명의';
-    document.getElementById('total-buy').value = target.buy;
-    document.getElementById('total-eval').value = target.evalVal;
-    document.getElementById('submit-btn').innerText = '기록 수정 완료';
-
-    calculate();
-    window.scrollTo({ top: 150, behavior: 'smooth' });
-  }
-
-  function renderRecords() {
-    updateSummaryCard();
-
-    const displayRecords = getFilteredRecords();
-    const tbody = document.getElementById('record-list');
-    tbody.innerHTML = '';
-
-    if (displayRecords.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#9aa0a6;">저장된 기록이 없습니다.</td></tr>';
-      drawChart([]);
-      return;
-    }
-
-    if (currentFilter === 'ALL') {
-      displayRecords.forEach(item => {
-        const sign = item.profit > 0 ? '+' : '';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${String(item.date).slice(2)}<br><span class="badge" style="background:#d9dce0; color:#202124;">통합</span></td>
-          <td>$${item.buy.toLocaleString()}</td>
-          <td>$${item.evalVal.toLocaleString()}</td>
-          <td>${formatUSD(item.profit)}<br>(${sign}${item.rate.toFixed(2)}%)</td>
-          <td style="text-align: center; color:#9aa0a6; font-size:0.75rem;">개별탭 수정</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    } else {
-      displayRecords.forEach(item => {
-        const sign = item.profit > 0 ? '+' : '';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${String(item.date).slice(2)}<br><span class="badge">${item.memo || '내 명의'}</span></td>
-          <td>$${item.buy.toLocaleString()}</td>
-          <td>$${item.evalVal.toLocaleString()}</td>
-          <td>${formatUSD(item.profit)}<br>(${sign}${item.rate.toFixed(2)}%)</td>
-          <td style="text-align: center;">
-            <button class="btn-action btn-edit" onclick="editRecord(${item.id})">✏️</button>
-            <button class="btn-action btn-delete" onclick="deleteRecord(${item.id})">✕</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    drawChart(displayRecords);
-  }
-
-  function deleteRecord(id) {
-    if (!confirm('해당 기록을 삭제하시겠습니까?')) return;
-    localRecords = localRecords.filter(r => r.id !== id);
-    localStorage.setItem('asset_records', JSON.stringify(localRecords));
-    renderRecords();
-    syncToGoogleSheet();
-  }
-
-  function drawChart(records) {
-    const canvas = document.getElementById('assetChart');
-    const ctx = canvas.getContext('2d');
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Finance 실시간 대시보드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
-    canvas.width = canvas.parentElement.clientWidth;
-    canvas.height = 150;
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    if (records.length === 0) {
-      cachedPoints = [];
-      return;
-    }
-
-    const fullHistory = [...records].reverse();
-    const maxPoints = 40;
-    let chartData = [];
-    if (fullHistory.length <= maxPoints) {
-      chartData = fullHistory;
-    } else {
-      const step = (fullHistory.length - 1) / (maxPoints - 1);
-      for (let i = 0; i < maxPoints; i++) {
-        const index = Math.round(i * step);
-        chartData.push(fullHistory[index]);
-      }
-    }
-
-    const maxVal = Math.max(...chartData.map(d => Math.max(d.buy, d.evalVal))) * 1.15;
-    
-    const padding = 20;
-    const usableWidth = canvas.width - (padding * 2);
-    const usableHeight = canvas.height - 40;
-
-    // 툴팁용 데이터 포인트 생성 시 합산된 d.buy 및 d.evalVal 전달
-    cachedPoints = chartData.map((d, i) => {
-      const x = chartData.length === 1 
-        ? canvas.width / 2 
-        : padding + (i * (usableWidth / (chartData.length - 1)));
-      const yEval = canvas.height - 25 - ((d.evalVal / maxVal) * usableHeight);
-      const yBuy = canvas.height - 25 - ((d.buy / maxVal) * usableHeight);
-      return { 
-        x, 
-        yEval, 
-        yBuy, 
-        date: d.date, 
-        buy: d.buy, 
-        evalVal: d.evalVal, 
-        profit: d.profit, 
-        memo: currentFilter === 'ALL' ? '전체 통합' : (d.memo || '내 명의')
-      };
-    });
-
-    if (cachedPoints.length > 1) {
-      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.12)');
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
-
-      ctx.beginPath();
-      ctx.moveTo(cachedPoints[0].x, cachedPoints[0].yEval);
-      cachedPoints.forEach(p => ctx.lineTo(p.x, p.yEval));
-      ctx.lineTo(cachedPoints[cachedPoints.length - 1].x, canvas.height - 25);
-      ctx.lineTo(cachedPoints[0].x, canvas.height - 25);
-      ctx.closePath();
-      ctx.fillStyle = gradient;
-      ctx.fill();
-    }
-
-    ctx.beginPath();
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = '#d93025';
-    ctx.lineWidth = 1.5;
-    cachedPoints.forEach((p, i) => {
-      if (i === 0) ctx.moveTo(p.x, p.yBuy);
-      else ctx.lineTo(p.x, p.yBuy);
-    });
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.beginPath();
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 2.5;
-    cachedPoints.forEach((p, i) => {
-      if (i === 0) ctx.moveTo(p.x, p.yEval);
-      else ctx.lineTo(p.x, p.yEval);
-    });
-    ctx.stroke();
-
-    const labelInterval = Math.max(1, Math.floor((cachedPoints.length - 1) / 3));
-    cachedPoints.forEach((p, index) => {
-      const isFirst = index === 0;
-      const isLast = index === cachedPoints.length - 1;
-      const isMiddle = !isFirst && !isLast && (index % labelInterval === 0);
-
-      if (isFirst || isLast || isMiddle) {
-        ctx.fillStyle = '#5f6368';
-        ctx.font = '10px sans-serif';
-        if (isFirst) ctx.textAlign = 'left';
-        else if (isLast) ctx.textAlign = 'right';
-        else ctx.textAlign = 'center';
-
-        ctx.fillText(String(p.date).slice(2), p.x, canvas.height - 8);
-      }
-    });
-
-    // 툴팁 렌더링
-    if (activeHoverIndex !== null && cachedPoints[activeHoverIndex]) {
-      const target = cachedPoints[activeHoverIndex];
-
-      ctx.beginPath();
-      ctx.strokeStyle = '#9aa0a6';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([2, 2]);
-      ctx.moveTo(target.x, 0);
-      ctx.lineTo(target.x, canvas.height - 25);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.beginPath();
-      ctx.arc(target.x, target.yEval, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#000000';
-      ctx.fill();
-
-      const line1 = `${target.date} (${target.memo})`;
-      const line2 = `매입: $${target.buy.toLocaleString()}`;
-      const line3 = `평가: $${target.evalVal.toLocaleString()}`;
-
-      ctx.font = '11px sans-serif';
-      const boxWidth = 135;
-      const boxHeight = 50;
-      
-      let boxX = target.x - boxWidth / 2;
-      if (boxX < 5) boxX = 5;
-      if (boxX + boxWidth > canvas.width - 5) boxX = canvas.width - boxWidth - 5;
-      
-      let boxY = target.yEval - boxHeight - 10;
-      if (boxY < 5) boxY = target.yEval + 10;
-
-      ctx.fillStyle = 'rgba(32, 33, 36, 0.85)';
-      ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 6);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'left';
-      ctx.fillText(line1, boxX + 8, boxY + 15);
-      ctx.fillStyle = '#ff8a80';
-      ctx.fillText(line2, boxX + 8, boxY + 30);
-      ctx.fillStyle = '#81c784';
-      ctx.fillText(line3, boxX + 8, boxY + 43);
-    }
-  }
-
-  const canvas = document.getElementById('assetChart');
-
-  function handleChartHover(e) {
-    if (cachedPoints.length === 0) return;
-    const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const mouseX = clientX - rect.left;
-
-    let closestIndex = 0;
-    let minDiff = Math.abs(mouseX - cachedPoints[0].x);
-
-    for (let i = 1; i < cachedPoints.length; i++) {
-      const diff = Math.abs(mouseX - cachedPoints[i].x);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closestIndex = i;
-      }
-    }
-
-    if (activeHoverIndex !== closestIndex) {
-      activeHoverIndex = closestIndex;
-      drawChart(getFilteredRecords());
-    }
-  }
-
-  function handleChartLeave() {
-    if (activeHoverIndex !== null) {
-      activeHoverIndex = null;
-      drawChart(getFilteredRecords());
-    }
-  }
-
-  canvas.addEventListener('mousemove', handleChartHover);
-  canvas.addEventListener('mouseleave', handleChartLeave);
-  canvas.addEventListener('touchstart', handleChartHover, { passive: true });
-  canvas.addEventListener('touchend', handleChartLeave);
-
-  function exportData() {
-    const blob = new Blob([JSON.stringify(localRecords)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `asset_backup_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function importData(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        const imported = JSON.parse(e.target.result);
-        if (Array.isArray(imported)) {
-          localRecords = imported;
-          localStorage.setItem('asset_records', JSON.stringify(localRecords));
-          renderRecords();
-          syncToGoogleSheet();
-          alert('데이터 복구 및 구글 시트 동기화가 완료되었습니다!');
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        bull: '#ef4444', // 한국 기준 상승 (빨강)
+                        bear: '#3b82f6', // 한국 기준 하락 (파랑)
+                    }
+                }
+            }
         }
-      } catch (err) {
-        alert('올바르지 않은 백업 파일입니다.');
-      }
-    };
-    reader.readAsText(file);
-  }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.8);
+        }
+        .dark .glass-panel {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(55, 65, 81, 0.5);
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+        .dark .card-hover:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
-  window.addEventListener('resize', () => {
-    drawChart(getFilteredRecords());
-  });
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-slate-200 dark:border-slate-800 px-4 lg:px-8 py-3.5 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-brand-600 text-white rounded-xl shadow-md shadow-brand-500/20">
+                    <i class="fa-solid me-0 fa-chart-line text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-tight leading-tight">Google Finance 실시간 대시보드</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Markets & USD/KRW (100% Real-time Data)</p>
+                </div>
+            </div>
 
-  fetchFromGoogleSheet();
-</script>
+            <!-- Header Utility Controls -->
+            <div class="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end">
+                <div class="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500" id="liveIndicator"></span>
+                    <span>조회 시간: <strong id="lastUpdatedTime">--:--:--</strong></span>
+                </div>
 
+                <div class="flex items-center space-x-2">
+                    <!-- Manual Refresh Button -->
+                    <button id="btnRefresh" onclick="fetchGoogleFinanceData()" title="수동 데이터 새로고침" class="p-2 text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-brand-500 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                        <i class="fa-solid fa-arrows-rotate text-sm" id="refreshIcon"></i>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button id="btnDarkMode" title="다크 모드 토글" class="p-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                        <i class="fa-solid fa-moon text-sm dark:hidden"></i>
+                        <i class="fa-solid fa-sun text-sm hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 flex-1 space-y-6">
+
+        <!-- Market Summary Overview Cards Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="cardsGrid">
+            
+            <!-- USD/KRW Card -->
+            <div class="glass-panel rounded-2xl p-4 card-hover cursor-pointer border-l-4 border-l-brand-500 shadow-sm relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs">₩</span>
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">원/달러 환율</h3>
+                            <p class="text-[11px] text-slate-400">USD / KRW</p>
+                        </div>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-slate-100 dark:bg-slate-800 text-slate-500">FX</span>
+                </div>
+                <div class="mt-3 flex items-baseline justify-between">
+                    <div>
+                        <div class="text-2xl font-bold tracking-tight" id="val-USDKRW">로딩 중...</div>
+                        <p class="text-xs mt-0.5 text-slate-400">원 (KRW)</p>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-brand-500 opacity-0 group-hover:opacity-100 transition-opacity" id="indicator-USDKRW"></div>
+            </div>
+
+            <!-- S&P 500 Card -->
+            <div class="glass-panel rounded-2xl p-4 card-hover cursor-pointer shadow-sm relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">S&P</span>
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">S&P 500</h3>
+                            <p class="text-[11px] text-slate-400">US Market Index (.INX)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-slate-100 dark:bg-slate-800 text-slate-500">SPYM</span>
+                </div>
+                <div class="mt-3 flex items-baseline justify-between">
+                    <div>
+                        <div class="text-2xl font-bold tracking-tight" id="val-SP500">로딩 중...</div>
+                        <p class="text-xs mt-0.5 text-slate-400">pt</p>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-brand-500 opacity-0 group-hover:opacity-100 transition-opacity" id="indicator-SP500"></div>
+            </div>
+
+            <!-- NASDAQ Card -->
+            <div class="glass-panel rounded-2xl p-4 card-hover cursor-pointer shadow-sm relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs">IXIC</span>
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">나스닥 종합</h3>
+                            <p class="text-[11px] text-slate-400">NASDAQ (.IXIC)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-slate-100 dark:bg-slate-800 text-slate-500">QQQ</span>
+                </div>
+                <div class="mt-3 flex items-baseline justify-between">
+                    <div>
+                        <div class="text-2xl font-bold tracking-tight" id="val-NASDAQ">로딩 중...</div>
+                        <p class="text-xs mt-0.5 text-slate-400">pt</p>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-brand-500 opacity-0 group-hover:opacity-100 transition-opacity" id="indicator-NASDAQ"></div>
+            </div>
+
+            <!-- KOSPI Card -->
+            <div class="glass-panel rounded-2xl p-4 card-hover cursor-pointer shadow-sm relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs">KRX</span>
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">코스피 지수</h3>
+                            <p class="text-[11px] text-slate-400">KOSPI (KRX:KOSPI)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-slate-100 dark:bg-slate-800 text-slate-500">KR</span>
+                </div>
+                <div class="mt-3 flex items-baseline justify-between">
+                    <div>
+                        <div class="text-2xl font-bold tracking-tight" id="val-KOSPI">로딩 중...</div>
+                        <p class="text-xs mt-0.5 text-slate-400">pt</p>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-brand-500 opacity-0 group-hover:opacity-100 transition-opacity" id="indicator-KOSPI"></div>
+            </div>
+
+        </section>
+
+        <!-- Currency Converter & Exchange Profit Calculator Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Converter Tool Card -->
+            <div class="lg:col-span-12 glass-panel rounded-2xl p-5 lg:p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+                            <i class="fa-solid fa-calculator text-brand-500"></i>
+                            <span>환율 변환 및 환율 변화(손익) 계산기</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">실시간 Google Finance 환율 기반 변환 및 목표/매수 환율 대비 수익률을 계산합니다.</p>
+                    </div>
+
+                    <!-- Mode Toggle Tabs -->
+                    <div class="bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex text-xs font-medium self-start sm:self-auto">
+                        <button id="modeBtnSimple" onclick="setCalcMode('simple')" class="px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-semibold shadow-sm">기본 환전 변환</button>
+                        <button id="modeBtnTarget" onclick="setCalcMode('target')" class="px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">환율 변동/목표 시뮬레이션</button>
+                    </div>
+                </div>
+
+                <!-- Converter Mode 1: Simple Currency Converter -->
+                <div id="calcModeSimple" class="mt-6 grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+                    <!-- USD Input -->
+                    <div class="md:col-span-5 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">미국 달러 (USD)</label>
+                        <div class="relative flex items-center">
+                            <span class="absolute left-3 text-slate-400 font-bold">$</span>
+                            <input type="number" id="inputUSD" value="1000" min="0" step="any" class="w-full pl-8 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-lg font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="0">
+                        </div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-2" id="textUSDKorean">일천달러</p>
+                    </div>
+
+                    <!-- Swap Button Icon -->
+                    <div class="md:col-span-1 flex justify-center">
+                        <button id="btnSwapCurrency" onclick="swapCurrencies()" class="p-3 bg-brand-50 dark:bg-slate-800 text-brand-600 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-slate-700 rounded-full transition shadow-sm border border-brand-100 dark:border-slate-700">
+                            <i class="fa-solid fa-arrows-rotate text-base"></i>
+                        </button>
+                    </div>
+
+                    <!-- KRW Output -->
+                    <div class="md:col-span-5 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">대한민국 원 (KRW)</label>
+                        <div class="relative flex items-center">
+                            <span class="absolute left-3 text-slate-400 font-bold">₩</span>
+                            <input type="number" id="inputKRW" value="0" min="0" step="any" class="w-full pl-8 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-lg font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="0">
+                        </div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-2" id="textKRWKorean">영원</p>
+                    </div>
+                </div>
+
+                <!-- Converter Mode 2: Target Rate & PnL Simulator -->
+                <div id="calcModeTarget" class="mt-6 hidden space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <!-- Purchase / Base Rate -->
+                        <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">매수(기준) 환율 (원)</label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-3 text-slate-400 text-xs">₩</span>
+                                <input type="number" id="inputBaseRate" value="1300" step="0.1" class="w-full pl-7 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-base font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+
+                        <!-- Holding USD Amount -->
+                        <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">보유/투자 금액 (USD)</label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-3 text-slate-400 text-xs">$</span>
+                                <input type="number" id="inputTargetUSD" value="5000" min="0" step="100" class="w-full pl-7 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-base font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-2" id="textTargetUSDKorean">오천달러</p>
+                        </div>
+
+                        <!-- Target / Evaluation Rate -->
+                        <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">목표/현재 비교 환율</label>
+                                <button onclick="useCurrentRateForTarget()" class="text-[11px] text-brand-600 dark:text-brand-400 underline">현재 환율 적용</button>
+                            </div>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-3 text-slate-400 text-xs">₩</span>
+                                <input type="number" id="inputTargetRate" value="1350" step="0.1" class="w-full pl-7 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-base font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+
+                        <!-- Quick Scenario Presets -->
+                        <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">빠른 시나리오 적용</label>
+                            <div class="grid grid-cols-3 gap-1">
+                                <button onclick="adjustTargetRate(-20)" class="px-2 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-blue-600 font-medium hover:bg-slate-100 dark:hover:bg-slate-700">-20원</button>
+                                <button onclick="adjustTargetRate(0)" class="px-2 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-100 dark:hover:bg-slate-700">현재</button>
+                                <button onclick="adjustTargetRate(20)" class="px-2 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs text-rose-600 font-medium hover:bg-slate-100 dark:hover:bg-slate-700">+20원</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Result Metrics Card -->
+                    <div class="bg-slate-100 dark:bg-slate-800/80 p-5 rounded-xl border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">원화 매수 총액</p>
+                            <p class="text-lg font-bold mt-1 text-slate-700 dark:text-slate-200" id="resBaseTotal">₩6,500,000</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" id="resBaseTotalKorean"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">평가 원화 총액</p>
+                            <p class="text-lg font-bold mt-1 text-slate-800 dark:text-slate-100" id="resTargetTotal">₩6,750,000</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" id="resTargetTotalKorean"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">환차손익 / 수익률</p>
+                            <div class="flex items-baseline space-x-2 mt-1">
+                                <span class="text-lg font-extrabold text-rose-500" id="resProfitVal">+₩250,000</span>
+                                <span class="text-xs font-bold text-rose-500" id="resProfitPct">(+3.85%)</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" id="resProfitKorean"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>© Google Finance 실시간 대시보드. 본 화면은 Google Finance 실시간 데이터를 기반으로 작동합니다.</p>
+            <p class="flex items-center space-x-2">
+                <span>Tailwind CSS 기반</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzJIAYqN10pfB1J_HNpmGS-6d66QQK8NDsUfenmxsRQGQfNtQ1nxAF3c9saC8PnCKFbYw/exec";
+
+        const state = {
+            calcMode: 'simple',
+            
+            marketData: {
+                USDKRW: { name: "원/달러 환율", val: 0, symbol: "₩" },
+                SP500:  { name: "S&P 500", val: 0, symbol: "pt" },
+                NASDAQ: { name: "나스닥 종합", val: 0, symbol: "pt" },
+                KOSPI:  { name: "코스피 지수", val: 0, symbol: "pt" }
+            }
+        };
+
+        // 숫자를 한글 읽기 문자열로 변환하는 함수
+        function numberToKoreanText(num, unit = '') {
+            if (num === null || num === undefined || isNaN(num)) return '';
+            
+            let absNum = Math.abs(Math.round(num));
+            if (absNum === 0) return `영${unit}`;
+
+            const units = ['', '만', '억', '조', '경'];
+            const smallUnits = ['', '십', '백', '천'];
+            const digits = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+
+            let numStr = String(absNum);
+            let result = '';
+            let unitIndex = 0;
+
+            while (numStr.length > 0) {
+                let chunk = numStr.slice(-4);
+                numStr = numStr.slice(0, -4);
+
+                let chunkResult = '';
+                for (let i = 0; i < chunk.length; i++) {
+                    let digit = parseInt(chunk[chunk.length - 1 - i]);
+                    if (digit !== 0) {
+                        let smallUnit = smallUnits[i];
+                        let digitChar = digits[digit];
+                        chunkResult = digitChar + smallUnit + chunkResult;
+                    }
+                }
+
+                if (chunkResult !== '') {
+                    result = chunkResult + units[unitIndex] + result;
+                }
+                unitIndex++;
+            }
+
+            let prefix = num < 0 ? '마이너스 ' : '';
+            return prefix + result + unit;
+        }
+
+        async function fetchGoogleFinanceData() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            if (refreshIcon) refreshIcon.classList.add('fa-spin');
+
+            try {
+                const response = await fetch(GAS_API_URL);
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    if (data.USDKRW) state.marketData.USDKRW.val = Number(data.USDKRW);
+                    if (data.SP500)  state.marketData.SP500.val  = Number(data.SP500);
+                    if (data.NASDAQ) state.marketData.NASDAQ.val = Number(data.NASDAQ);
+                    if (data.KOSPI)  state.marketData.KOSPI.val  = Number(data.KOSPI);
+
+                    updateMarketCardsUI();
+                    if (state.calcMode === 'simple') calculateSimpleConversion('usd');
+                    else calculateTargetProfit();
+                }
+            } catch (err) {
+                console.error("Google Finance API Fetch Error:", err);
+            } finally {
+                setTimeout(() => {
+                    if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+                }, 500);
+            }
+        }
+
+        function updateMarketCardsUI() {
+            Object.keys(state.marketData).forEach(key => {
+                const item = state.marketData[key];
+                const valEl = document.getElementById(`val-${key}`);
+
+                if (!valEl) return;
+
+                if (item.val && item.val > 0) {
+                    valEl.innerText = item.val.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                } else {
+                    valEl.innerText = "불러오는 중...";
+                }
+            });
+
+            const now = new Date();
+            document.getElementById('lastUpdatedTime').innerText = now.toLocaleTimeString('ko-KR');
+        }
+
+        function calculateSimpleConversion(source) {
+            const currentRate = state.marketData.USDKRW.val || 1350;
+            const usdInput = document.getElementById('inputUSD');
+            const krwInput = document.getElementById('inputKRW');
+
+            if (source === 'usd') {
+                const usdVal = parseFloat(usdInput.value) || 0;
+                krwInput.value = Math.round(usdVal * currentRate);
+            } else {
+                const krwVal = parseFloat(krwInput.value) || 0;
+                usdInput.value = (krwVal / currentRate).toFixed(2);
+            }
+
+            // 한글 금액 표시 업데이트
+            const finalUsd = parseFloat(usdInput.value) || 0;
+            const finalKrw = parseFloat(krwInput.value) || 0;
+            document.getElementById('textUSDKorean').innerText = numberToKoreanText(finalUsd, '달러');
+            document.getElementById('textKRWKorean').innerText = numberToKoreanText(finalKrw, '원');
+        }
+
+        function swapCurrencies() {
+            calculateSimpleConversion('usd');
+        }
+
+        function calculateTargetProfit() {
+            const baseRate = parseFloat(document.getElementById('inputBaseRate').value) || 0;
+            const usdAmount = parseFloat(document.getElementById('inputTargetUSD').value) || 0;
+            const targetRate = parseFloat(document.getElementById('inputTargetRate').value) || 0;
+
+            const baseTotal = baseRate * usdAmount;
+            const targetTotal = targetRate * usdAmount;
+            const profit = targetTotal - baseTotal;
+            const profitPct = baseTotal > 0 ? (profit / baseTotal) * 100 : 0;
+
+            document.getElementById('textTargetUSDKorean').innerText = numberToKoreanText(usdAmount, '달러');
+
+            const roundedBaseTotal = Math.round(baseTotal);
+            const roundedTargetTotal = Math.round(targetTotal);
+            const roundedProfit = Math.round(profit);
+
+            document.getElementById('resBaseTotal').innerText = `₩${roundedBaseTotal.toLocaleString('ko-KR')}`;
+            document.getElementById('resBaseTotalKorean').innerText = numberToKoreanText(roundedBaseTotal, '원');
+
+            document.getElementById('resTargetTotal').innerText = `₩${roundedTargetTotal.toLocaleString('ko-KR')}`;
+            document.getElementById('resTargetTotalKorean').innerText = numberToKoreanText(roundedTargetTotal, '원');
+
+            const profitValEl = document.getElementById('resProfitVal');
+            const profitPctEl = document.getElementById('resProfitPct');
+
+            const sign = profit >= 0 ? '+' : '';
+            profitValEl.innerText = `${sign}₩${roundedProfit.toLocaleString('ko-KR')}`;
+            profitPctEl.innerText = `(${sign}${profitPct.toFixed(2)}%)`;
+            document.getElementById('resProfitKorean').innerText = numberToKoreanText(roundedProfit, '원');
+
+            const isUp = profit >= 0;
+            let colorClass = isUp ? 'text-rose-500' : 'text-blue-500';
+
+            profitValEl.className = `text-lg font-extrabold ${colorClass}`;
+            profitPctEl.className = `text-xs font-bold ${colorClass}`;
+        }
+
+        function setCalcMode(mode) {
+            state.calcMode = mode;
+            const simpleDiv = document.getElementById('calcModeSimple');
+            const targetDiv = document.getElementById('calcModeTarget');
+            const modeBtnSimple = document.getElementById('modeBtnSimple');
+            const modeBtnTarget = document.getElementById('modeBtnTarget');
+
+            if (mode === 'simple') {
+                simpleDiv.classList.remove('hidden');
+                targetDiv.classList.add('hidden');
+                modeBtnSimple.className = "px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-semibold shadow-sm";
+                modeBtnTarget.className = "px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+                calculateSimpleConversion('usd');
+            } else {
+                simpleDiv.classList.add('hidden');
+                targetDiv.classList.remove('hidden');
+                modeBtnTarget.className = "px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-semibold shadow-sm";
+                modeBtnSimple.className = "px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+                calculateTargetProfit();
+            }
+        }
+
+        function useCurrentRateForTarget() {
+            const currentFx = state.marketData.USDKRW.val || 1350;
+            document.getElementById('inputTargetRate').value = currentFx;
+            calculateTargetProfit();
+        }
+
+        function adjustTargetRate(delta) {
+            if (delta === 0) {
+                useCurrentRateForTarget();
+                return;
+            }
+            const currentTarget = parseFloat(document.getElementById('inputTargetRate').value) || (state.marketData.USDKRW.val || 1350);
+            document.getElementById('inputTargetRate').value = (currentTarget + delta).toFixed(1);
+            calculateTargetProfit();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Theme toggle
+            const btnDarkMode = document.getElementById('btnDarkMode');
+            btnDarkMode.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+            });
+
+            // Converter Event Listeners
+            document.getElementById('inputUSD').addEventListener('input', () => calculateSimpleConversion('usd'));
+            document.getElementById('inputKRW').addEventListener('input', () => calculateSimpleConversion('krw'));
+
+            document.getElementById('inputBaseRate').addEventListener('input', calculateTargetProfit);
+            document.getElementById('inputTargetUSD').addEventListener('input', calculateTargetProfit);
+            document.getElementById('inputTargetRate').addEventListener('input', calculateTargetProfit);
+
+            // Fetch Real Data from Google Apps Script
+            fetchGoogleFinanceData();
+        });
+    </script>
 </body>
 </html>
