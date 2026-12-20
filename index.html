@@ -6,15 +6,30 @@
   <title>일자별 자산 및 수익률 기록기</title>
   <style>
     :root {
-      --bg-color: #f8f9fa;
-      --card-bg: #ffffff;
-      --primary: #5f6368;
-      --primary-hover: #3c4043;
-      --text-main: #202124;
-      --text-sub: #5f6368;
-      --border: #dadce0;
-      --buy-color: #d93025;
-      --eval-color: #000000;
+      color-scheme: dark;
+      --bg-color: #13161a;
+      --card-bg: #1b1f25;
+      --surface-bg: #232830;
+      --input-bg: #15191e;
+      --primary: #4f6b8a;
+      --primary-hover: #5e7fa3;
+      --text-main: #dde2e8;
+      --text-sub: #959fad;
+      --text-muted: #8792a1;
+      --border: #2e343e;
+      --buy-color: #948c83;
+      --eval-color: #8eaac7;
+      --eval-fill: rgba(142, 170, 199, 0.15);
+      --delete-hover: #c9827b;
+      --badge-bg: #2a313b;
+      --badge-text: #c2cad4;
+      --badge-all-bg: #323b47;
+      --badge-all-text: #dde2e8;
+      --btn-secondary-bg: #2f3640;
+      --btn-secondary-hover: #3c4452;
+      --filter-bg: #1f242c;
+      --filter-active-bg: #4f6b8a;
+      --filter-active-text: #f0f4f8;
     }
 
     body {
@@ -34,6 +49,7 @@
       font-size: 1.5rem;
       margin-bottom: 20px;
       text-align: center;
+      color: var(--text-main);
     }
 
     .filter-container {
@@ -45,7 +61,7 @@
 
     .filter-btn {
       padding: 8px 16px;
-      background-color: #e8eaed;
+      background-color: var(--filter-bg);
       color: var(--text-sub);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -57,10 +73,15 @@
       transition: all 0.2s;
     }
 
+    .filter-btn:hover {
+      background-color: var(--surface-bg);
+      color: var(--text-main);
+    }
+
     .filter-btn.active {
-      background-color: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
+      background-color: var(--filter-active-bg);
+      color: var(--filter-active-text);
+      border-color: var(--filter-active-bg);
     }
 
     .card {
@@ -69,11 +90,11 @@
       border-radius: 8px;
       padding: 20px;
       margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
     .summary-card {
-      background: #f1f3f4;
+      background: var(--surface-bg);
       border: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
@@ -84,11 +105,12 @@
       display: block;
       font-size: 0.85rem;
       color: var(--text-sub);
+      margin-bottom: 4px;
     }
 
     .summary-item strong {
       font-size: 1.2rem;
-      color: #000000;
+      color: var(--text-main);
     }
 
     .chart-header {
@@ -119,6 +141,7 @@
     }
 
     .legend-dashed {
+      height: 0;
       border-top: 2px dashed var(--buy-color);
       background: none !important;
     }
@@ -132,6 +155,7 @@
       width: 100%;
       height: 150px;
       cursor: crosshair;
+      display: block;
     }
 
     .form-group {
@@ -147,6 +171,7 @@
 
     input[type="date"],
     input[type="number"],
+    input[type="text"],
     select {
       width: 100%;
       padding: 10px;
@@ -154,11 +179,26 @@
       border-radius: 6px;
       font-size: 1rem;
       box-sizing: border-box;
-      background-color: #ffffff;
+      background-color: var(--input-bg);
+      color: var(--text-main);
+      transition: border-color 0.2s;
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="date"]:focus,
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #6b8eb5;
     }
 
     .calc-preview {
-      background: #f1f3f4;
+      background: var(--surface-bg);
+      border: 1px solid var(--border);
       padding: 12px 15px;
       border-radius: 6px;
       margin-top: 15px;
@@ -168,23 +208,26 @@
 
     .calc-item {
       text-align: center;
+      flex: 1;
     }
 
     .calc-item span {
       display: block;
       font-size: 0.8rem;
       color: var(--text-sub);
+      margin-bottom: 4px;
     }
 
     .calc-item strong {
       font-size: 1.1rem;
+      color: var(--text-main);
     }
 
     button {
       width: 100%;
       padding: 12px;
       background-color: var(--primary);
-      color: white;
+      color: #f0f4f8;
       border: none;
       border-radius: 6px;
       font-size: 1rem;
@@ -199,7 +242,9 @@
     }
 
     .btn-secondary {
-      background-color: #80868b;
+      background-color: var(--btn-secondary-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
       font-size: 0.85rem;
       padding: 6px 10px;
       width: auto;
@@ -207,7 +252,7 @@
     }
 
     .btn-secondary:hover {
-      background-color: #5f6368;
+      background-color: var(--btn-secondary-hover);
     }
 
     .backup-actions {
@@ -229,7 +274,7 @@
     }
 
     th {
-      background-color: #f1f3f4;
+      background-color: var(--surface-bg);
       color: var(--text-sub);
       font-weight: 600;
     }
@@ -238,14 +283,34 @@
       text-align: left;
     }
 
+    tr.has-note td {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .note-row td {
+      padding: 0 4px 10px 4px;
+      text-align: left !important;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      border-bottom: 1px solid var(--border);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
     .badge {
       display: inline-block;
       font-size: 0.7rem;
       padding: 2px 5px;
       border-radius: 4px;
-      background: #e8eaed;
-      color: var(--text-sub);
+      background: var(--badge-bg);
+      color: var(--badge-text);
       margin-top: 2px;
+    }
+
+    .badge-all {
+      background: var(--badge-all-bg);
+      color: var(--badge-all-text);
     }
 
     .btn-action {
@@ -254,18 +319,36 @@
       cursor: pointer;
       font-size: 0.85rem;
       padding: 2px 4px;
+      width: auto;
+      margin-top: 0;
     }
 
-    .btn-edit { color: #5f6368; }
-    .btn-edit:hover { color: #202124; }
-    .btn-delete { color: #9aa0a6; }
-    .btn-delete:hover { color: #d93025; }
+    .btn-action:hover {
+      background: none;
+    }
+
+    .btn-edit {
+      color: var(--text-sub);
+    }
+
+    .btn-edit:hover {
+      color: var(--text-main);
+    }
+
+    .btn-delete {
+      color: var(--text-muted);
+    }
+
+    .btn-delete:hover {
+      color: var(--delete-hover);
+    }
 
     .loading-status {
       font-size: 0.8rem;
-      color: var(--primary);
+      color: var(--text-sub);
       text-align: center;
       margin-bottom: 8px;
+      min-height: 1em;
     }
   </style>
 </head>
@@ -333,6 +416,11 @@
       <input type="number" id="total-eval" step="0.01" placeholder="예: 11500" oninput="calculate()">
     </div>
 
+    <div class="form-group">
+      <label for="record-note">간단 메모 (선택)</label>
+      <input type="text" id="record-note" maxlength="100" placeholder="예: 추가 매수, 배당 재투자, 환율 메모 등">
+    </div>
+
     <div class="calc-preview">
       <div class="calc-item">
         <span>자동 계산 수익금</span>
@@ -376,6 +464,7 @@
 
 <script>
   const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5LgqKAvr3_JCAvlDVGVqVBSqD3dC1oR2dFaJ1gGsIkF9ifhlrAQ4UDDNOUr25sB9M/exec";
+  const NOTES_STORAGE_KEY = 'asset_record_notes';
 
   let cachedPoints = [];
   let activeHoverIndex = null;
@@ -384,9 +473,33 @@
 
   document.getElementById('record-date').valueAsDate = new Date();
 
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
   function formatUSD(amount) {
     const sign = amount > 0 ? '+' : '';
     return `${sign}$${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function loadLocalNotes() {
+    try {
+      return JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function saveLocalNotes() {
+    const notesMap = {};
+    localRecords.forEach(r => {
+      if (r.note && String(r.note).trim() !== '') {
+        notesMap[r.id] = String(r.note).trim();
+      }
+    });
+    localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notesMap));
   }
 
   function setFilter(filterType) {
@@ -434,6 +547,10 @@
         };
       });
 
+      const dayNotes = dayRecords
+        .filter(r => r.note && String(r.note).trim() !== '')
+        .map(r => `[${r.memo || '내 명의'}] ${String(r.note).trim()}`);
+
       let totalBuy = 0;
       let totalEval = 0;
       Object.values(latestValues).forEach(val => {
@@ -451,7 +568,8 @@
         evalVal: totalEval,
         profit: profit,
         rate: rate,
-        memo: '전체 통합'
+        memo: '전체 통합',
+        note: dayNotes.join(' / ')
       });
     });
 
@@ -502,28 +620,45 @@
 
   async function fetchFromGoogleSheet() {
     const statusEl = document.getElementById('status-msg');
+    const savedNotes = loadLocalNotes();
+
     try {
       statusEl.innerText = "구글 시트 동기화 중...";
       const res = await fetch(GOOGLE_SCRIPT_URL);
       const data = await res.json();
-      
-      localRecords = data.map(r => ({
-        id: Number(r.id),
-        date: String(r.date).slice(0, 10),
-        buy: Number(r.buy),
-        evalVal: Number(r.evalVal),
-        profit: Number(r.profit),
-        rate: Number(r.rate),
-        memo: r.memo || "내 명의"
-      }));
+
+      localRecords = data.map(r => {
+        const idNum = Number(r.id);
+        const hasSheetNote = Object.prototype.hasOwnProperty.call(r, 'note');
+        const resolvedNote = hasSheetNote
+          ? String(r.note || '').trim()
+          : (savedNotes[idNum] || '');
+
+        return {
+          id: idNum,
+          date: String(r.date).slice(0, 10),
+          buy: Number(r.buy),
+          evalVal: Number(r.evalVal),
+          profit: Number(r.profit),
+          rate: Number(r.rate),
+          memo: r.memo || "내 명의",
+          note: resolvedNote
+        };
+      });
 
       localRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
       localStorage.setItem('asset_records', JSON.stringify(localRecords));
+      saveLocalNotes();
       statusEl.innerText = "✅ 구글 시트 동기화 완료";
       setTimeout(() => statusEl.innerText = "", 2000);
     } catch (e) {
       statusEl.innerText = "⚠️ 로컬 데이터 사용 중";
-      localRecords = JSON.parse(localStorage.getItem('asset_records') || '[]');
+      const stored = JSON.parse(localStorage.getItem('asset_records') || '[]');
+      localRecords = stored.map(r => ({
+        ...r,
+        id: Number(r.id),
+        note: r.note ? String(r.note).trim() : (savedNotes[Number(r.id)] || '')
+      }));
     }
     renderRecords();
   }
@@ -549,6 +684,7 @@
     const memo = document.getElementById('asset-memo').value;
     const buy = parseFloat(document.getElementById('total-buy').value);
     const evalVal = parseFloat(document.getElementById('total-eval').value);
+    const note = document.getElementById('record-note').value.trim();
 
     if (!date || isNaN(buy) || isNaN(evalVal)) {
       alert('일자, 총매입가, 총평가액을 정확히 입력해주세요.');
@@ -558,15 +694,19 @@
     const { profit, rate } = calculate();
 
     if (editId) {
-      localRecords = localRecords.map(r => r.id === parseInt(editId) ? { id: parseInt(editId), date, buy, evalVal, profit, rate, memo } : r);
+      const targetId = parseInt(editId, 10);
+      localRecords = localRecords.map(r =>
+        r.id === targetId ? { id: targetId, date, buy, evalVal, profit, rate, memo, note } : r
+      );
       document.getElementById('edit-id').value = '';
       document.getElementById('submit-btn').innerText = '기록 저장하기';
     } else {
-      localRecords.push({ id: Date.now(), date, buy, evalVal, profit, rate, memo });
+      localRecords.push({ id: Date.now(), date, buy, evalVal, profit, rate, memo, note });
     }
 
     localRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
     localStorage.setItem('asset_records', JSON.stringify(localRecords));
+    saveLocalNotes();
 
     resetForm();
     renderRecords();
@@ -576,6 +716,7 @@
   function resetForm() {
     document.getElementById('total-buy').value = '';
     document.getElementById('total-eval').value = '';
+    document.getElementById('record-note').value = '';
     document.getElementById('asset-memo').value = '내 명의';
     document.getElementById('record-date').valueAsDate = new Date();
     document.getElementById('edit-id').value = '';
@@ -592,6 +733,7 @@
     document.getElementById('asset-memo').value = target.memo || '내 명의';
     document.getElementById('total-buy').value = target.buy;
     document.getElementById('total-eval').value = target.evalVal;
+    document.getElementById('record-note').value = target.note || '';
     document.getElementById('submit-btn').innerText = '기록 수정 완료';
 
     calculate();
@@ -606,41 +748,47 @@
     tbody.innerHTML = '';
 
     if (displayRecords.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#9aa0a6;">저장된 기록이 없습니다.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">저장된 기록이 없습니다.</td></tr>';
       drawChart([]);
       return;
     }
 
-    if (currentFilter === 'ALL') {
-      displayRecords.forEach(item => {
-        const sign = item.profit > 0 ? '+' : '';
-        const tr = document.createElement('tr');
+    displayRecords.forEach(item => {
+      const sign = item.profit > 0 ? '+' : '';
+      const hasNote = Boolean(item.note && String(item.note).trim() !== '');
+      const tr = document.createElement('tr');
+      if (hasNote) tr.classList.add('has-note');
+
+      if (currentFilter === 'ALL') {
         tr.innerHTML = `
-          <td>${String(item.date).slice(2)}<br><span class="badge" style="background:#d9dce0; color:#202124;">통합</span></td>
+          <td>${String(item.date).slice(2)}<br><span class="badge badge-all">통합</span></td>
           <td>$${item.buy.toLocaleString()}</td>
           <td>$${item.evalVal.toLocaleString()}</td>
           <td>${formatUSD(item.profit)}<br>(${sign}${item.rate.toFixed(2)}%)</td>
-          <td style="text-align: center; color:#9aa0a6; font-size:0.75rem;">개별탭 수정</td>
+          <td style="text-align: center; color: var(--text-muted); font-size: 0.75rem;">개별탭 수정</td>
         `;
-        tbody.appendChild(tr);
-      });
-    } else {
-      displayRecords.forEach(item => {
-        const sign = item.profit > 0 ? '+' : '';
-        const tr = document.createElement('tr');
+      } else {
         tr.innerHTML = `
-          <td>${String(item.date).slice(2)}<br><span class="badge">${item.memo || '내 명의'}</span></td>
+          <td>${String(item.date).slice(2)}<br><span class="badge">${escapeHtml(item.memo || '내 명의')}</span></td>
           <td>$${item.buy.toLocaleString()}</td>
           <td>$${item.evalVal.toLocaleString()}</td>
           <td>${formatUSD(item.profit)}<br>(${sign}${item.rate.toFixed(2)}%)</td>
           <td style="text-align: center;">
-            <button class="btn-action btn-edit" onclick="editRecord(${item.id})">✏️</button>
-            <button class="btn-action btn-delete" onclick="deleteRecord(${item.id})">✕</button>
+            <button class="btn-action btn-edit" onclick="editRecord(${item.id})" title="수정">✏️</button>
+            <button class="btn-action btn-delete" onclick="deleteRecord(${item.id})" title="삭제">✕</button>
           </td>
         `;
-        tbody.appendChild(tr);
-      });
-    }
+      }
+
+      tbody.appendChild(tr);
+
+      if (hasNote) {
+        const noteTr = document.createElement('tr');
+        noteTr.className = 'note-row';
+        noteTr.innerHTML = `<td colspan="5">📝 ${escapeHtml(String(item.note).trim())}</td>`;
+        tbody.appendChild(noteTr);
+      }
+    });
 
     drawChart(displayRecords);
   }
@@ -649,6 +797,7 @@
     if (!confirm('해당 기록을 삭제하시겠습니까?')) return;
     localRecords = localRecords.filter(r => r.id !== id);
     localStorage.setItem('asset_records', JSON.stringify(localRecords));
+    saveLocalNotes();
     renderRecords();
     syncToGoogleSheet();
   }
@@ -656,7 +805,12 @@
   function drawChart(records) {
     const canvas = document.getElementById('assetChart');
     const ctx = canvas.getContext('2d');
-    
+    const styles = getComputedStyle(document.documentElement);
+    const buyColor = styles.getPropertyValue('--buy-color').trim() || '#948c83';
+    const evalColor = styles.getPropertyValue('--eval-color').trim() || '#8eaac7';
+    const evalFill = styles.getPropertyValue('--eval-fill').trim() || 'rgba(142, 170, 199, 0.15)';
+    const cardBg = styles.getPropertyValue('--card-bg').trim() || '#1b1f25';
+
     canvas.width = canvas.parentElement.clientWidth;
     canvas.height = 150;
 
@@ -680,35 +834,35 @@
       }
     }
 
-    const maxVal = Math.max(...chartData.map(d => Math.max(d.buy, d.evalVal))) * 1.15;
-    
+    const rawMax = Math.max(...chartData.map(d => Math.max(d.buy, d.evalVal)));
+    const maxVal = rawMax > 0 ? rawMax * 1.15 : 1;
+
     const padding = 20;
     const usableWidth = canvas.width - (padding * 2);
     const usableHeight = canvas.height - 40;
 
-    // 툴팁용 데이터 포인트 생성 시 합산된 d.buy 및 d.evalVal 전달
     cachedPoints = chartData.map((d, i) => {
-      const x = chartData.length === 1 
-        ? canvas.width / 2 
+      const x = chartData.length === 1
+        ? canvas.width / 2
         : padding + (i * (usableWidth / (chartData.length - 1)));
       const yEval = canvas.height - 25 - ((d.evalVal / maxVal) * usableHeight);
       const yBuy = canvas.height - 25 - ((d.buy / maxVal) * usableHeight);
-      return { 
-        x, 
-        yEval, 
-        yBuy, 
-        date: d.date, 
-        buy: d.buy, 
-        evalVal: d.evalVal, 
-        profit: d.profit, 
+      return {
+        x,
+        yEval,
+        yBuy,
+        date: d.date,
+        buy: d.buy,
+        evalVal: d.evalVal,
+        profit: d.profit,
         memo: currentFilter === 'ALL' ? '전체 통합' : (d.memo || '내 명의')
       };
     });
 
     if (cachedPoints.length > 1) {
       const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.12)');
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+      gradient.addColorStop(0, evalFill);
+      gradient.addColorStop(1, 'rgba(142, 170, 199, 0.0)');
 
       ctx.beginPath();
       ctx.moveTo(cachedPoints[0].x, cachedPoints[0].yEval);
@@ -720,9 +874,10 @@
       ctx.fill();
     }
 
+    // 매입가 점선
     ctx.beginPath();
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = '#d93025';
+    ctx.strokeStyle = buyColor;
     ctx.lineWidth = 1.5;
     cachedPoints.forEach((p, i) => {
       if (i === 0) ctx.moveTo(p.x, p.yBuy);
@@ -731,8 +886,9 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
+    // 평가액 실선
     ctx.beginPath();
-    ctx.strokeStyle = '#000000';
+    ctx.strokeStyle = evalColor;
     ctx.lineWidth = 2.5;
     cachedPoints.forEach((p, i) => {
       if (i === 0) ctx.moveTo(p.x, p.yEval);
@@ -747,7 +903,7 @@
       const isMiddle = !isFirst && !isLast && (index % labelInterval === 0);
 
       if (isFirst || isLast || isMiddle) {
-        ctx.fillStyle = '#5f6368';
+        ctx.fillStyle = '#8792a1';
         ctx.font = '10px sans-serif';
         if (isFirst) ctx.textAlign = 'left';
         else if (isLast) ctx.textAlign = 'right';
@@ -762,7 +918,7 @@
       const target = cachedPoints[activeHoverIndex];
 
       ctx.beginPath();
-      ctx.strokeStyle = '#9aa0a6';
+      ctx.strokeStyle = '#5c6675';
       ctx.lineWidth = 1;
       ctx.setLineDash([2, 2]);
       ctx.moveTo(target.x, 0);
@@ -772,35 +928,46 @@
 
       ctx.beginPath();
       ctx.arc(target.x, target.yEval, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = evalColor;
       ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = cardBg;
+      ctx.stroke();
 
       const line1 = `${target.date} (${target.memo})`;
       const line2 = `매입: $${target.buy.toLocaleString()}`;
       const line3 = `평가: $${target.evalVal.toLocaleString()}`;
 
       ctx.font = '11px sans-serif';
-      const boxWidth = 135;
+      const maxTextWidth = Math.max(
+        ctx.measureText(line1).width,
+        ctx.measureText(line2).width,
+        ctx.measureText(line3).width
+      );
+      const boxWidth = Math.max(135, Math.ceil(maxTextWidth) + 16);
       const boxHeight = 50;
-      
+
       let boxX = target.x - boxWidth / 2;
       if (boxX < 5) boxX = 5;
       if (boxX + boxWidth > canvas.width - 5) boxX = canvas.width - boxWidth - 5;
-      
+
       let boxY = target.yEval - boxHeight - 10;
       if (boxY < 5) boxY = target.yEval + 10;
 
-      ctx.fillStyle = 'rgba(32, 33, 36, 0.85)';
+      ctx.fillStyle = 'rgba(16, 19, 24, 0.94)';
+      ctx.strokeStyle = 'rgba(149, 159, 173, 0.35)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 6);
       ctx.fill();
+      ctx.stroke();
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#dde2e8';
       ctx.textAlign = 'left';
       ctx.fillText(line1, boxX + 8, boxY + 15);
-      ctx.fillStyle = '#ff8a80';
+      ctx.fillStyle = buyColor;
       ctx.fillText(line2, boxX + 8, boxY + 30);
-      ctx.fillStyle = '#81c784';
+      ctx.fillStyle = evalColor;
       ctx.fillText(line3, boxX + 8, boxY + 43);
     }
   }
@@ -847,7 +1014,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `asset_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.download = `asset_backup_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -861,14 +1028,27 @@
       try {
         const imported = JSON.parse(e.target.result);
         if (Array.isArray(imported)) {
-          localRecords = imported;
+          localRecords = imported.map(r => ({
+            id: Number(r.id),
+            date: String(r.date).slice(0, 10),
+            buy: Number(r.buy),
+            evalVal: Number(r.evalVal),
+            profit: Number(r.profit),
+            rate: Number(r.rate),
+            memo: r.memo || '내 명의',
+            note: r.note ? String(r.note).trim() : ''
+          }));
+          localRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
           localStorage.setItem('asset_records', JSON.stringify(localRecords));
+          saveLocalNotes();
           renderRecords();
           syncToGoogleSheet();
           alert('데이터 복구 및 구글 시트 동기화가 완료되었습니다!');
         }
       } catch (err) {
         alert('올바르지 않은 백업 파일입니다.');
+      } finally {
+        event.target.value = '';
       }
     };
     reader.readAsText(file);
